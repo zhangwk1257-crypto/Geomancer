@@ -1,0 +1,25 @@
+# Build output
+**/bin/
+**/obj/
+
+# Visual Studio and editor files
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local development settings and secrets
+appsettings.Local.json
+*.db
+*.db-shm
+*.db-wal
+
+# Local .NET state and generated task outputs
+.dotnet/
+**/.dotnet/
+**/outputs/
+
+# OS files
+.DS_Store
+Thumbs.db

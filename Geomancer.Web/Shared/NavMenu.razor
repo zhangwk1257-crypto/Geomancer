@@ -1,0 +1,47 @@
+﻿<header class="site-header">
+    <nav class="navbar navbar-expand-lg" aria-label="主导航">
+        <div class="container-xl">
+            <a class="navbar-brand brand-mark" href="">
+                <span class="brand-symbol" aria-hidden="true">☯</span>
+                <span>
+                    <strong>易学经纬</strong>
+                    <small>周易智慧 · 趋吉避凶</small>
+                </span>
+            </a>
+            <div class="@NavMenuCssClass navbar-collapse">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    @foreach (var item in navItems)
+                    {
+                        <li class="nav-item">
+                            <NavLink class="nav-link" href="@item.Href" Match="@item.Match">@item.Text</NavLink>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+@code {
+    private bool collapseNavMenu = true;
+
+    private string NavMenuCssClass => collapseNavMenu ? "collapse" : "show";
+
+    private readonly NavItem[] navItems =
+    [
+        new("首页", "", NavLinkMatch.All),
+        new("周易文化", "#culture"),
+        new("命理解析", "#articles"),
+        new("风水堪舆", "#features"),
+        new("择日吉日", "#tags"),
+        new("随笔杂谈", "#articles"),
+        new("关于我", "#about")
+    ];
+
+    private void ToggleNavMenu()
+    {
+        collapseNavMenu = !collapseNavMenu;
+    }
+
+    private sealed record NavItem(string Text, string Href, NavLinkMatch Match = NavLinkMatch.Prefix);
+}

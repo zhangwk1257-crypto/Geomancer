@@ -1,0 +1,178 @@
+﻿@page "/"
+@inject IDbContextFactory<GeomancerDbContext> DbFactory
+
+<PageTitle>易学经纬</PageTitle>
+
+<section class="hero-section">
+    <div class="container-xl hero-grid">
+        <div class="hero-copy">
+            <h1>易道自然<br />天人合一</h1>
+            <span class="seal">周易</span>
+            <p>以周易智慧为灯，照见命运轨迹<br />以风水之道为舟，趋吉避凶，顺势而为</p>
+            <a class="brush-button" href="#articles">联系我 <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="hero-visual">
+            <img class="hero-image" src="images/home.png" alt="周易文化主视觉" />
+        </div>
+    </div>
+</section>
+
+<section class="feature-strip container-xl" id="features" aria-label="内容导航">
+    @foreach (var feature in features)
+    {
+        <a class="feature-item" href="@feature.Href">
+            <span class="feature-icon" aria-hidden="true">@feature.Icon</span>
+            <strong>@feature.Title</strong>
+            <small>@feature.Subtitle</small>
+            <small>@feature.Description</small>
+        </a>
+    }
+</section>
+
+<section class="content-section container-xl" id="articles">
+    <div class="content-grid">
+        <article class="paper-panel latest-panel">
+            <div class="section-heading">
+                <h2>最新文章</h2>
+                <a href="#">查看更多</a>
+            </div>
+
+            <div class="article-list">
+                @foreach (var article in articles)
+                {
+                    <a class="article-row" href="#">
+                        <span class="article-thumb">
+                            @if (!string.IsNullOrWhiteSpace(article.ImageUrl))
+                            {
+                                <img src="@article.ImageUrl" alt="@article.Title" />
+                            }
+                            else
+                            {
+                                <span class="image-placeholder @article.ImageKind" aria-hidden="true">@GetThumbText(article)</span>
+                            }
+                        </span>
+                        <span class="article-body">
+                            <strong>@article.Title</strong>
+                            <span>@article.Summary</span>
+                            <small>@article.CategoryName · @article.PublishedOn.ToString("yyyy-MM-dd") · 阅读 @article.ReadCount</small>
+                        </span>
+                    </a>
+                }
+            </div>
+        </article>
+
+        <aside class="sidebar">
+            <section class="paper-panel author-panel" id="about">
+                <h2>关于博主</h2>
+                <div class="author-card">
+                    <div class="avatar" aria-label="头像占位">道</div>
+                    <div>
+                        <h3>易学经纬 <span>印</span></h3>
+                        <p>周易文化爱好者、研究者，致力于传承国学智慧，分享易学知识与生活观察，趋吉避凶。</p>
+                        <div class="social-icons" aria-label="社交链接">
+                            <span title="微信">微</span>
+                            <span title="邮箱">邮</span>
+                            <span title="订阅">铃</span>
+                            <span title="社区">聊</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="side-grid">
+                <section class="paper-panel compact-panel">
+                    <h2>文章分类</h2>
+                    @foreach (var category in categories)
+                    {
+                        <div class="category-row"><span>@category.Name</span><span>@category.ArticleCount</span></div>
+                    }
+                </section>
+
+                <section class="paper-panel compact-panel hot-panel">
+                    <h2>热门文章</h2>
+                    @foreach (var article in articles.Take(5).Select((item, index) => new { item, index }))
+                    {
+                        <div class="hot-row"><span>@(article.index + 1)</span><a href="#">@article.item.Title</a></div>
+                    }
+                </section>
+            </div>
+
+            <section class="paper-panel tag-panel" id="tags">
+                <h2>标签云</h2>
+                <div>
+                    @foreach (var tag in tags)
+                    {
+                        <a href="#">@tag</a>
+                    }
+                </div>
+            </section>
+        </aside>
+    </div>
+</section>
+
+<section class="wisdom-band" id="culture">
+    <div class="container-xl">
+        <div class="footer-mark" aria-hidden="true">☯</div>
+        <div>
+            <h2>易学经纬 <span>印</span></h2>
+            <p>穷则变，变则通，通则久<br />自强不息，厚德载物</p>
+        </div>
+    </div>
+</section>
+
+<footer class="site-footer">
+    <div class="container-xl">
+        <span>© 2024 易道随缘个人博客</span>
+        <span>传承周易文化 · 分享易学智慧</span>
+        <span>粤ICP备xxxxx号 | 关于我 | 免责声明 | 联系我</span>
+    </div>
+</footer>
+
+@code {
+    private IReadOnlyList<Article> articles = SampleContent.Articles;
+    private IReadOnlyList<ArticleCategory> categories = SampleContent.Categories;
+
+    private readonly FeatureItem[] features =
+    [
+        new("☯", "周易文化", "探索周易智慧", "传承中华文化精髓", "#culture"),
+        new("命", "命理解析", "八字命理分析", "洞悉人生运势起伏", "#articles"),
+        new("水", "风水堪舆", "环境风水布局", "改善运势与健康", "#features"),
+        new("吉", "择日吉日", "挑选良辰吉日", "把握天时助力人生", "#tags"),
+        new("册", "随笔杂谈", "生活感悟分享", "记录心路与成长", "#articles")
+    ];
+
+    private readonly string[] tags = ["周易", "八字", "风水", "五行", "择日", "命理", "玄学", "国学", "易经", "黄道吉日"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await using var db = await DbFactory.CreateDbContextAsync();
+            if (await db.Articles.AnyAsync())
+            {
+                articles = await db.Articles.OrderByDescending(x => x.PublishedOn).Take(8).ToListAsync();
+            }
+
+            if (await db.ArticleCategories.AnyAsync())
+            {
+                categories = await db.ArticleCategories.OrderByDescending(x => x.ArticleCount).ToListAsync();
+            }
+        }
+        catch
+        {
+            articles = SampleContent.Articles;
+            categories = SampleContent.Categories;
+        }
+    }
+
+    private static string GetThumbText(Article article) => article.ImageKind switch
+    {
+        "scroll" => "龙缘来",
+        "garden" => "庭院",
+        "calendar" => "吉日",
+        _ => article.CategoryName
+    };
+
+    private sealed record FeatureItem(string Icon, string Title, string Subtitle, string Description, string Href);
+}
